@@ -17,7 +17,13 @@ lipo -create \
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-codesign --force --sign - "$APP"
+SIGN_IDENTITY="${CODESIGN_IDENTITY:-ClipShelf}"
+if security find-identity -p codesigning | grep -q "\"$SIGN_IDENTITY\""; then
+    codesign --force --sign "$SIGN_IDENTITY" "$APP"
+else
+    echo "AVISO: certificado '$SIGN_IDENTITY' não encontrado, assinando ad-hoc (a permissão de Acessibilidade será perdida a cada build)"
+    codesign --force --sign - "$APP"
+fi
 
 ditto -c -k --keepParent "$APP" build/ClipShelf.zip
 

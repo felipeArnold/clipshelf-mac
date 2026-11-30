@@ -64,8 +64,13 @@ Para colar automaticamente no app ativo, o ClipShelf simula `⌘V` e precisa de 
 Ajustes do Sistema → Privacidade e Segurança → **Acessibilidade**. Sem ela o item é copiado
 para a área de transferência, mas você precisa colar manualmente.
 
-Como o app é assinado de forma ad-hoc, o macOS pode pedir a permissão de novo após atualizar.
-Se parar de colar, remova o ClipShelf da lista e adicione de novo.
+Se o app for assinado de forma ad-hoc, o macOS perde a permissão a cada build novo, porque a
+identidade vira só o hash do binário. Se parar de colar, remova o ClipShelf da lista e adicione de novo.
+
+Para a permissão sobreviver aos builds e às atualizações, o `build.sh` assina com um certificado
+chamado `ClipShelf` quando ele existe no Keychain. Para criar um (uma vez, em Keychain Access →
+Assistente de Certificados → Criar um Certificado): nome `ClipShelf`, tipo **Assinatura de Código**.
+Outro nome pode ser usado com `CODESIGN_IDENTITY="Nome" ./build.sh`.
 
 ## Ícone do site
 
