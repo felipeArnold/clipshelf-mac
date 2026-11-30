@@ -1,0 +1,66 @@
+# ClipShelf
+
+Gerenciador de histórico da área de transferência para macOS, na barra de menu. Equivalente ao `Win+V` do Windows.
+
+- Histórico de texto e imagens (até 300 itens, persistido em disco)
+- Busca por conteúdo ou nome do app de origem
+- Fixar itens, apagar, atalhos `⌘1–9` para colar direto
+- Cola no app ativo ao selecionar
+- Ignora itens marcados como sensíveis (1Password, Bitwarden etc.)
+
+Requer macOS 14 ou superior. Funciona em Apple Silicon e Intel.
+
+## Instalação
+
+### Pelo zip (Releases)
+
+1. Baixe `ClipShelf.zip` e descompacte.
+2. Mova `ClipShelf.app` para `/Applications`.
+3. O app não é notarizado, então o macOS bloqueia a primeira abertura. Rode no terminal:
+   ```bash
+   xattr -cr /Applications/ClipShelf.app
+   ```
+   Ou abra em Ajustes do Sistema → Privacidade e Segurança → **Abrir mesmo assim**.
+4. Abra o app. O ícone de prancheta aparece na barra de menu.
+
+### Compilando
+
+Requer Swift 5.9+ (`xcode-select --install`).
+
+```bash
+git clone https://github.com/felipeArnold/clipshelf-mac.git
+cd clipshelf-mac
+./build.sh
+open build/ClipShelf.app
+```
+
+O script gera um app universal em `build/ClipShelf.app` e o zip em `build/ClipShelf.zip`.
+
+## Permissão de Acessibilidade
+
+Para colar automaticamente no app ativo, o ClipShelf simula `⌘V` e precisa de permissão em
+Ajustes do Sistema → Privacidade e Segurança → **Acessibilidade**. Sem ela o item é copiado
+para a área de transferência, mas você precisa colar manualmente.
+
+Como o app é assinado de forma ad-hoc, o macOS pode pedir a permissão de novo após atualizar.
+Se parar de colar, remova o ClipShelf da lista e adicione de novo.
+
+## Uso
+
+| Ação | Atalho |
+|---|---|
+| Abrir o histórico | `⌃⌘V` |
+| Navegar | `↑` `↓` |
+| Colar o item selecionado | `↩` ou clique |
+| Colar o N-ésimo item | `⌘1` … `⌘9` |
+| Fixar / desafixar | `⌘P` |
+| Apagar | `⌘⌫` |
+| Fechar | `esc` |
+
+O menu da barra permite limpar o histórico (mantém fixados) e abrir o app no login.
+
+Para trocar o atalho global, edite `keyCode` e `modifiers` em `Sources/ClipShelf/AppDelegate.swift`.
+
+## Dados
+
+Histórico e imagens ficam em `~/Library/Application Support/ClipShelf/`. Nada sai da máquina.
