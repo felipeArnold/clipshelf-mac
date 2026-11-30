@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKey: GlobalHotKey?
     private var statusItem: NSStatusItem!
     private var loginItem: NSMenuItem!
+    private var updateItem: NSMenuItem!
+    private let updater = Updater()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -23,6 +25,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         setupStatusItem()
+
+        updater.onAvailabilityChange = { [weak self] release in
+            self?.refreshUpdateItem(release)
+        }
+        updater.start()
 
         if !Paster.isTrusted {
             Paster.requestTrust()
@@ -45,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
 
         menu.addItem(withTitle: "Permissão de acessibilidade…", action: #selector(askAccessibility), keyEquivalent: "")
+        updateItem = menu.addItem(withTitle: "Verificar atualizações…", action: #selector(checkForUpdates), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Sair", action: #selector(quit), keyEquivalent: "q")
 
@@ -83,6 +91,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func askAccessibility() {
         Paster.requestTrust()
+    }
+
+    @objc private func checkForUpdates() {
+        Task { await updater.handleMenuAction() }
+    }
+
+    private func refreshUpdateItem(_ release: AppRelease?) {
+        updateItem.title = release.map { "Atualizar para v\($0.version)…" } ?? "Verificar atualizações…"
     }
 
     @objc private func quit() {

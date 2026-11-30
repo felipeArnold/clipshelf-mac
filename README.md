@@ -36,6 +36,28 @@ open build/ClipShelf.app
 
 O script gera um app universal em `build/ClipShelf.app` e o zip em `build/ClipShelf.zip`.
 
+## Atualizações
+
+O ClipShelf consulta a última release do GitHub ao abrir e a cada 6 horas. Quando há versão nova, o
+item do menu da barra vira **Atualizar para vX.Y.Z…**. Também dá para clicar em **Verificar
+atualizações…** a qualquer momento. Ao confirmar, o app baixa o `ClipShelf.zip` da release, troca o
+próprio `.app` e reabre. Se o app não puder se substituir (pasta sem permissão de escrita), abre a
+página da release.
+
+Como a assinatura é ad-hoc, o macOS pode pedir a permissão de Acessibilidade de novo após atualizar.
+
+### Publicando uma versão
+
+1. Suba `CFBundleShortVersionString` em `Resources/Info.plist` (ex.: `0.3.0`).
+2. `./build.sh`
+3. Commit, tag e release com o zip:
+   ```bash
+   git tag v0.3.0 && git push origin main v0.3.0
+   gh release create v0.3.0 build/ClipShelf.zip --title "v0.3.0" --generate-notes
+   ```
+
+A tag precisa ser maior que a versão do Info.plist dos apps instalados, e o asset precisa se chamar `ClipShelf.zip`.
+
 ## Permissão de Acessibilidade
 
 Para colar automaticamente no app ativo, o ClipShelf simula `⌘V` e precisa de permissão em
