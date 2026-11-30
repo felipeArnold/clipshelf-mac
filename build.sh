@@ -16,6 +16,7 @@ lipo -create \
     -output "$APP/Contents/MacOS/ClipShelf"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
 
 ditto -c -k --keepParent "$APP" build/ClipShelf.zip

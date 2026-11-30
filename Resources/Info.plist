@@ -10,6 +10,8 @@
     <string>ClipShelf</string>
     <key>CFBundleExecutable</key>
     <string>ClipShelf</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
