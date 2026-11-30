@@ -20,6 +20,8 @@
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>O ClipShelf lê a URL da aba ativa do navegador para mostrar o ícone do site de onde você copiou.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>

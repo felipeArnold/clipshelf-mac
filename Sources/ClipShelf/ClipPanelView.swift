@@ -237,7 +237,7 @@ struct ClipRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AppIconView(bundleID: item.sourceBundleID)
+            AppIconView(bundleID: item.sourceBundleID, host: item.sourceHost)
             preview
             Spacer(minLength: 6)
             trailing
@@ -338,10 +338,19 @@ struct ClipRow: View {
 
 struct AppIconView: View {
     let bundleID: String?
+    var host: String?
+
+    @ObservedObject private var favicons = FaviconCache.shared
 
     var body: some View {
         Group {
-            if let icon = AppIcons.icon(for: bundleID) {
+            if let host, let favicon = favicons.images[host] {
+                Image(nsImage: favicon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .padding(5)
+            } else if let icon = AppIcons.icon(for: bundleID) {
                 Image(nsImage: icon)
                     .resizable()
             } else {
@@ -353,6 +362,10 @@ struct AppIconView: View {
             }
         }
         .frame(width: 30, height: 30)
+        .task(id: host) {
+            guard let host else { return }
+            await favicons.load(host)
+        }
     }
 }
 

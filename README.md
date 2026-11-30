@@ -45,6 +45,13 @@ para a área de transferência, mas você precisa colar manualmente.
 Como o app é assinado de forma ad-hoc, o macOS pode pedir a permissão de novo após atualizar.
 Se parar de colar, remova o ClipShelf da lista e adicione de novo.
 
+## Ícone do site
+
+Ao copiar de um navegador, o item mostra o favicon do site em vez do ícone do navegador. Chrome, Brave,
+Edge, Arc, Vivaldi e Opera informam a origem no próprio clipboard. No Safari o ClipShelf lê a URL da
+aba ativa por AppleScript, e o macOS pede a permissão de **Automação** na primeira cópia. Sem ela, o
+ícone do navegador continua sendo usado. O favicon é baixado direto do site e guardado em cache.
+
 ## Uso
 
 | Ação | Atalho |

@@ -29,28 +29,40 @@ final class ClipStore: ObservableObject {
         return try? Data(contentsOf: url)
     }
 
-    func addText(_ text: String, source: NSRunningApplication?) {
+    @discardableResult
+    func addText(_ text: String, source: NSRunningApplication?, host: String? = nil) -> UUID {
+        let id: UUID
         if let index = items.firstIndex(where: { $0.kind == .text && $0.text == text }) {
             var existing = items.remove(at: index)
             existing.date = Date()
             existing.sourceName = source?.localizedName ?? existing.sourceName
             existing.sourceBundleID = source?.bundleIdentifier ?? existing.sourceBundleID
+            existing.sourceHost = host
+            id = existing.id
             items.insert(existing, at: 0)
         } else {
-            items.insert(
-                ClipItem(
-                    kind: .text,
-                    text: text,
-                    sourceName: source?.localizedName,
-                    sourceBundleID: source?.bundleIdentifier
-                ),
-                at: 0
+            let item = ClipItem(
+                kind: .text,
+                text: text,
+                sourceName: source?.localizedName,
+                sourceBundleID: source?.bundleIdentifier,
+                sourceHost: host
             )
+            id = item.id
+            items.insert(item, at: 0)
         }
         trimAndSave()
+        return id
     }
 
-    func addImage(_ data: Data, source: NSRunningApplication?) {
+    func setHost(_ host: String, for id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].sourceHost = host
+        save()
+    }
+
+    @discardableResult
+    func addImage(_ data: Data, source: NSRunningApplication?, host: String? = nil) -> UUID {
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let fileName = String(digest.prefix(32)) + ".png"
         let fileURL = imagesURL.appendingPathComponent(fileName)
@@ -59,22 +71,28 @@ final class ClipStore: ObservableObject {
             try? data.write(to: fileURL)
         }
 
+        let id: UUID
         if let index = items.firstIndex(where: { $0.imageFileName == fileName }) {
             var existing = items.remove(at: index)
             existing.date = Date()
+            if let host {
+                existing.sourceHost = host
+            }
+            id = existing.id
             items.insert(existing, at: 0)
         } else {
-            items.insert(
-                ClipItem(
-                    kind: .image,
-                    imageFileName: fileName,
-                    sourceName: source?.localizedName,
-                    sourceBundleID: source?.bundleIdentifier
-                ),
-                at: 0
+            let item = ClipItem(
+                kind: .image,
+                imageFileName: fileName,
+                sourceName: source?.localizedName,
+                sourceBundleID: source?.bundleIdentifier,
+                sourceHost: host
             )
+            id = item.id
+            items.insert(item, at: 0)
         }
         trimAndSave()
+        return id
     }
 
     func bump(_ id: UUID) {

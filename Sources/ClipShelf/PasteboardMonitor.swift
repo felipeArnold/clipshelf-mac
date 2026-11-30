@@ -51,21 +51,37 @@ final class PasteboardMonitor {
         guard types.isDisjoint(with: Self.ignoredTypes) else { return }
 
         let source = NSWorkspace.shared.frontmostApplication
+        let host = SourceSite.host(from: pasteboard)
 
         if let text = pasteboard.string(forType: .string),
            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            store.addText(text, source: source)
+            let id = store.addText(text, source: source, host: host)
+            resolveHostFromBrowser(for: id, knownHost: host, source: source)
             return
         }
 
         if let png = pasteboard.data(forType: .png) {
-            store.addImage(png, source: source)
+            let id = store.addImage(png, source: source, host: host)
+            resolveHostFromBrowser(for: id, knownHost: host, source: source)
             return
         }
 
         if let tiff = pasteboard.data(forType: .tiff),
            let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-            store.addImage(png, source: source)
+            let id = store.addImage(png, source: source, host: host)
+            resolveHostFromBrowser(for: id, knownHost: host, source: source)
+        }
+    }
+
+    private func resolveHostFromBrowser(for id: UUID, knownHost: String?, source: NSRunningApplication?) {
+        guard knownHost == nil,
+              let bundleID = source?.bundleIdentifier,
+              SourceSite.isScriptable(bundleID: bundleID) else {
+            return
+        }
+        Task { @MainActor [store] in
+            guard let host = await SourceSite.hostFromFrontTab(bundleID: bundleID) else { return }
+            store.setHost(host, for: id)
         }
     }
 }

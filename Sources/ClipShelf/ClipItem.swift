@@ -13,6 +13,7 @@ struct ClipItem: Identifiable, Codable, Equatable {
     var date = Date()
     var sourceName: String?
     var sourceBundleID: String?
+    var sourceHost: String?
     var pinned = false
 
     var previewText: String {
